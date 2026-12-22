@@ -30,11 +30,21 @@ jobs:
 
       - name: Build APK
         run: |
-          cd "$(dirname "$(find project -name settings.gradle -type f | head -n 1)")"
-          gradle assembleDebug --stacktrace
+          PROJECT_DIR="$(dirname "$(find project -name settings.gradle -type f | head -n 1)")"
+          cat > "$RUNNER_TEMP/heatwatch-init.gradle" <<'EOF'
+          allprojects {
+            tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+              sourceCompatibility = '17'
+              targetCompatibility = '17'
+            }
+          }
+          EOF
+          cd "$PROJECT_DIR"
+          gradle assembleDebug --init-script "$RUNNER_TEMP/heatwatch-init.gradle" --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: HeatWatch-APK
           path: project/**/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
