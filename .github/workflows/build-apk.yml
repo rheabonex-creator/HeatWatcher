@@ -32,13 +32,15 @@ jobs:
         run: |
           PROJECT_DIR="$(dirname "$(find project -name settings.gradle -type f | head -n 1)")"
           cat > "$RUNNER_TEMP/heatwatch-init.gradle" <<'EOF'
-          allprojects {
-            tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
-              sourceCompatibility = '17'
-              targetCompatibility = '17'
-            }
-          }
-          EOF
+gradle.projectsEvaluated {
+  allprojects {
+    tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+      sourceCompatibility = '17'
+      targetCompatibility = '17'
+    }
+  }
+}
+EOF
           cd "$PROJECT_DIR"
           gradle assembleDebug --init-script "$RUNNER_TEMP/heatwatch-init.gradle" --stacktrace
 
